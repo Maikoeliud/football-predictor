@@ -42,10 +42,26 @@ export default function MatchCard({ fixture, prediction: p, corners }: Props) {
           <div className="mt-2 text-sm text-slate-600 dark:text-slate-300">
             Pick: <b>{pickName}</b> · Likely score {p.likelyScore} · xG {p.homeXg.toFixed(1)}–{p.awayXg.toFixed(1)}
           </div>
+          <div className="mt-1 text-xs text-slate-500">
+            xG factors · Home attack {p.xgBreakdown.homeAttack.toFixed(2)} × away defence {p.xgBreakdown.awayDefence.toFixed(2)}
+            · Away attack {p.xgBreakdown.awayAttack.toFixed(2)} × home defence {p.xgBreakdown.homeDefence.toFixed(2)}
+          </div>
           <div className="mt-2 flex flex-wrap gap-2 text-xs">
             <Chip label="Over 1.5" value={p.over15} />
             <Chip label="Over 2.5" value={p.over25} />
+            <Chip label="Over 3.5" value={p.over35} />
             <Chip label="Both score" value={p.btts} />
+          </div>
+          <div className="mt-2 flex flex-wrap gap-2 text-xs">
+            <Chip label="1X" value={p.doubleChance.homeOrDraw} />
+            <Chip label="12" value={p.doubleChance.homeOrAway} />
+            <Chip label="X2" value={p.doubleChance.drawOrAway} />
+          </div>
+          <div className="mt-2 text-xs text-slate-600 dark:text-slate-300">
+            BTTS & win · Home <b>{pct(p.bttsHomeWin)}%</b> · Draw <b>{pct(p.bttsDraw)}%</b> · Away <b>{pct(p.bttsAwayWin)}%</b>
+          </div>
+          <div className="mt-2 text-xs text-slate-600 dark:text-slate-300">
+            Top exact scores: {p.exactScores.map((s) => `${s.score} ${pct(s.probability)}%`).join(" · ")}
           </div>
           {corners && (
             <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">

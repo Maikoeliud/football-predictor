@@ -23,13 +23,29 @@ export interface Fixture {
 export interface Prediction {
   homeXg: number;      // expected goals
   awayXg: number;
+  xgBreakdown: {
+    homeAttack: number;
+    awayDefence: number;
+    awayAttack: number;
+    homeDefence: number;
+  };
   homeWin: number;     // probabilities 0..1
   draw: number;
   awayWin: number;
+  doubleChance: {
+    homeOrDraw: number;
+    homeOrAway: number;
+    drawOrAway: number;
+  };
   likelyScore: string; // e.g. "2-1"
+  exactScores: { score: string; probability: number }[];
   over15: number;      // P(total goals >= 2)
   over25: number;      // P(total goals >= 3)
+  over35: number;      // P(total goals >= 4)
   btts: number;        // both teams to score
+  bttsHomeWin: number;
+  bttsDraw: number;
+  bttsAwayWin: number;
   pick: "home" | "draw" | "away";
 }
 

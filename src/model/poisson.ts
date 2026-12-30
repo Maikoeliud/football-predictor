@@ -29,25 +29,55 @@ export const createPoissonModel = (opts: Partial<PoissonOptions> = {}): Model =>
     const homeXg = avg * o.homeAdvantage * h.attack * a.defence;
     const awayXg = avg * o.awayFactor * a.attack * h.defence;
 
-    let homeWin = 0, draw = 0, awayWin = 0, over15 = 0, over25 = 0, btts = 0, best = { i: 0, j: 0, p: 0 };
+    let homeWin = 0, draw = 0, awayWin = 0, over15 = 0, over25 = 0, over35 = 0, btts = 0;
+    let bttsHomeWin = 0, bttsDraw = 0, bttsAwayWin = 0;
+    let best = { i: 0, j: 0, p: 0 };
+    const exactScores: { i: number; j: number; p: number }[] = [];
     for (let i = 0; i <= o.maxGoals; i++) {
       for (let j = 0; j <= o.maxGoals; j++) {
         const p = pmf(i, homeXg) * pmf(j, awayXg);
         if (i > j) homeWin += p; else if (i === j) draw += p; else awayWin += p;
         if (i + j > 1) over15 += p;
         if (i + j > 2) over25 += p;
-        if (i > 0 && j > 0) btts += p;
+        if (i + j > 3) over35 += p;
+        if (i > 0 && j > 0) {
+          btts += p;
+          if (i > j) bttsHomeWin += p;
+          else if (i === j) bttsDraw += p;
+          else bttsAwayWin += p;
+        }
         if (p > best.p) best = { i, j, p };
+        exactScores.push({ i, j, p });
       }
     }
     const total = homeWin + draw + awayWin; // normalise truncated grid
     const [hw, dr, aw] = [homeWin / total, draw / total, awayWin / total];
+    const topScores = exactScores
+      .sort((a, b) => b.p - a.p)
+      .slice(0, 5)
+      .map(({ i, j, p }) => ({ score: `${i}-${j}`, probability: p / total }));
     return {
       homeXg, awayXg,
+      xgBreakdown: {
+        homeAttack: h.attack,
+        awayDefence: a.defence,
+        awayAttack: a.attack,
+        homeDefence: h.defence,
+      },
       homeWin: hw, draw: dr, awayWin: aw,
+      doubleChance: {
+        homeOrDraw: (homeWin + draw) / total,
+        homeOrAway: (homeWin + awayWin) / total,
+        drawOrAway: (draw + awayWin) / total,
+      },
       over15: over15 / total,
       over25: over25 / total,
+      over35: over35 / total,
       btts: btts / total,
+      bttsHomeWin: bttsHomeWin / total,
+      bttsDraw: bttsDraw / total,
+      bttsAwayWin: bttsAwayWin / total,
+      exactScores: topScores,
       likelyScore: `${best.i}-${best.j}`,
       pick: hw > dr && hw > aw ? "home" : aw > dr ? "away" : "draw",
     };
