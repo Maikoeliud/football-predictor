@@ -66,6 +66,8 @@ export interface CornerPrediction {
   awayXc: number;
   expectedTotal: number;
   overs: { line: number; prob: number }[]; // P(total corners > line)
+  overUnder: { line: number; over: number; under: number }[];
+  exactTotals: { total: number; probability: number }[];
 }
 
 export type CornersModel = (home: TeamCorners, away: TeamCorners, avgPerTeam: number) => CornerPrediction;
