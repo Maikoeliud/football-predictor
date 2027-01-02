@@ -13,7 +13,7 @@ export const CORNER_DEFAULTS: CornersOptions = {
   shrinkGames: 3,
   lines: [7.5, 8.5, 9.5, 10.5, 11.5],
 };
-
+// Poisson for the corners
 // P(X <= k) for X ~ Poisson(lambda), built iteratively to avoid factorial overflow.
 const poissonCdf = (k: number, lambda: number): number => {
   let term = Math.exp(-lambda), sum = term;
@@ -26,7 +26,7 @@ const poissonPmf = (k: number, lambda: number): number => {
   for (let i = 1; i <= k; i++) term *= lambda / i;
   return term;
 };
-
+// creating corners model
 export const createCornersModel = (opts: Partial<CornersOptions> = {}): CornersModel => {
   const o = { ...CORNER_DEFAULTS, ...opts };
 
